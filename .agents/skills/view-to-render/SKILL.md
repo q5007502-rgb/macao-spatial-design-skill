@@ -3,11 +3,15 @@ description: >-
   Render user-supplied Rhino fixed-view exports as low-saturation architectural
   watercolor images or editorial presentation boards. Use for requested
   visualization work, not document review, model editing, or invented views.
+  Supports separately approved detail enhancement within the original
+  building form and supplied viewpoints.
 
 name: view-to-render
 ---
 
 # View to Render
+
+Version 2.1 · revised review candidate
 
 ## 1. Purpose and Scope
 
@@ -30,6 +34,12 @@ This skill supports:
 -   Other user-supplied architectural viewpoints.
 -   Individual visualization images.
 -   Multi-view architectural presentation boards.
+
+Use the same workflow for completed buildings, partially completed
+buildings, rough white models, and massing models. Design references may
+accompany any of these inputs. Assess the visible level of completion
+under Section 6.1.1. Optional Architectural Enhancement is off by
+default and follows Sections 2.6 and 4.6.
 
 The visual identity in Section 3 is fixed by the skill owner. End users
 must not be asked to select or redefine the rendering style.
@@ -61,6 +71,12 @@ the building geometry, site layout, and spatial relationships.
     to the original design.
 -   Never claim that an AI-generated image is a geometrically exact
     modification of the Rhino model.
+
+Within Optional Architectural Enhancement, approved additions are limited
+to their recorded locations and projected edit regions. Preserve all
+existing detail and the original building envelope, height, floor count,
+placement, spacing, footprints, and primary proportions. An enhancement
+approval applies to the named details inside these limits.
 
 Generative image models may alter geometry even when given reference
 images. Therefore, geometry preservation must be treated as a
@@ -133,6 +149,70 @@ reliable processing, ask for a better export instead of guessing.
     supplied.
 -   Never treat an AI-generated visual change as an update to the
     original Rhino model.
+
+### 2.6 Optional Architectural Enhancement
+
+Track three separate permissions throughout the run.
+
+| Permission | Scope |
+|------------|-------|
+| A. Original-design preservation | The default. Preserve the supplied architecture and site. Apply the existing strict-fidelity visual treatment to their original forms and details, including the baseline watercolor treatment of the existing environment. |
+| B. Approved architectural detail enhancement | Add only the details, quantities or placement rules, faces or roof areas, and building IDs that the user approves in the shared design record. The module is off until the user enables it. |
+| C. Environmental presentation enhancement | Apply optional environmental presentation changes within their separately approved scope under Sections 2.3 and 5.3. |
+
+All three switch types default to **OFF**.
+
+| Switch | Controls | Requirement to apply an enhancement |
+|--------|----------|-------------------------------------|
+| Master Switch | The Optional Architectural Enhancement module only. OFF stops all optional architectural detail enhancements. | ON permits planning and is required for architectural detail work. The user must also enable the relevant category and approve its scope. |
+| Architectural Detail Switch | Each listed category independently, including balconies, windows, railings, roofs and parapets, and AC equipment locations. | ON for the specific category, Master Switch ON, and explicit approval of the specific details in the current design record. |
+| Environmental Enhancement Switch | Optional environmental presentation only. | ON and explicit approval of the relevant environment scope. The Master Switch and Architectural Detail Switch have no effect on this permission. |
+
+Enabling any switch does not substitute for a scope approval or another
+switch. Turning either architectural switch off leaves independently
+enabled and approved environmental work active. Turning the
+Environmental Enhancement Switch off leaves independently enabled
+and approved architectural work active. Turning off a switch does not
+revoke recorded approvals for another scope. Original-design preservation
+and its baseline visual treatment are always available. Apply this module
+to the supplied view deliverables. Model editing requires a separate
+request.
+
+| Category | Eligible scope when approved |
+|----------|------------------------------|
+| Balconies | Defined location and arrangement inside the original building envelope. Default to recessed details or a treatment that preserves the original silhouettes in all supplied views. |
+| Windows | Defined openings or window details on identified faces and existing levels. Preserve existing openings, floor lines, and structure. |
+| Railings | Defined railing detail on the named edge or balcony. |
+| Roofs and parapets | Defined roof-surface or parapet details within the existing roof form, height, and protected skyline. |
+| Air-conditioning equipment locations | Defined AC equipment locations or supports at approved positions within the existing envelope. |
+| Other ordinary ancillary details | An individually named feature and defined placement. Broad approval of this category requires a list of the included features. |
+
+The optional detail path preserves the original building height, floor
+count, position, and primary proportions. It allows balcony detail only
+inside the original envelope with the original silhouette intact.
+An exterior-projecting balcony changes the envelope. If the user asks
+for one, treat it as a separately scoped design change, obtain separate
+explicit authorization for the volume and its placement, and apply the
+separate design-change rules in Section 9. Keep it outside the ordinary
+detail enhancement workflow. Its approval leaves the original building
+height, floor count, position, primary proportions, and source camera
+constraints in force.
+
+A balcony approval does not cover railings or AC equipment positions.
+A single user approval can cover multiple items when each item and its
+placement rule is listed in the approved record. Treat unlisted items
+as disabled and keep existing details in all categories. If a category
+is switched off, omit its additions consistently across affected views
+and keep other approvals in effect within their recorded scope.
+
+Mark ambiguous design content `UNCERTAIN`. Resolve the ambiguity with
+source evidence or an explicit user design decision before including it
+in the approved scope. Mark a view-level detail `UNVERIFIED` when the
+available views do not support verifying its visibility, location, or
+relationship to other geometry. Design approval and per-view
+verification are separate. Keep both statuses in the design record and
+disclose unresolved items in delivery. Apply the view-level handling in
+Sections 6.3.1 and 7.5.
 
 ------------------------------------------------------------------------
 
@@ -322,6 +402,29 @@ Do not use:
 -   Inconsistent rendering styles between viewpoints.
 -   Unnecessary visual elements that distract from the architecture.
 
+### 3.8 Optional Architectural Type and Macao Project Direction
+
+Ordinary modern urban residential architecture is one optional type.
+Use the supplied architectural type and design references for other
+projects. When a building type is unclear, retain the source character
+and leave the type unspecified. The architectural type governs design
+language within an approved detail scope. Section 3.1 governs the
+watercolor treatment across project types.
+
+For the current Macao project, use ordinary modern urban apartment
+buildings as the project direction. Retain simple flat roofs where
+present. Where the approved scope calls for additions, use a moderate,
+regular distribution of recessed or silhouette-preserving balconies
+inside the original building envelope, regularly spaced ordinary residential
+windows, simple railings, and a limited number of orderly AC equipment
+locations. Use off-white, light gray, and soft warm gray while preserving
+the material character supported by the source. Keep ornament simple
+and forms restrained. Apply the project direction only to the applicable
+Macao buildings and approved details. Preserve existing roof forms,
+envelopes, heights, floor counts, positions, primary proportions, and
+architectural details. An exterior-projecting balcony requires the
+separate design-change approval in Sections 2.6 and 9.
+
 ------------------------------------------------------------------------
 
 ## 4. User Consultation
@@ -353,28 +456,31 @@ been established.
 
 Determine the number of valid supplied viewpoints first.
 
+The board must include the actual supplied viewpoints selected for the
+task. Do not assume that the user has supplied exactly three views.
+If the user has already stated the desired output format, do not ask
+again.
+
 -   If only one viewpoint is supplied, default to one individual
     visualization unless the user explicitly requests a board.
 -   If two or more viewpoints are supplied and the desired output
-    arrangement is unknown, ask the user to choose:
+    arrangement is unknown, ask the user to choose among these options.
 
-**A. Individual Images** - Deliver each supplied viewpoint as a separate
-visualization. - Do not create a combined board.
+#### A. Individual Images
 
-**B. Combined Presentation Board** - Deliver one combined board
-containing the supplied viewpoints. - Individual images may be created
-as internal working materials, but do not deliver them separately unless
-requested.
+-   Deliver each supplied viewpoint as a separate visualization.
+-   Do not create a combined board.
 
-**C. Individual Images + Presentation Board** - Deliver every supplied
-viewpoint as a separate visualization. - Also deliver one unified
-presentation board containing those views.
+#### B. Combined Presentation Board
 
-The board must include the actual supplied viewpoints selected for the
-task. Do not assume that the user has supplied exactly three views.
+-   Deliver one combined board containing the supplied viewpoints.
+-   Individual images may be created as internal working materials.
+    Deliver them separately only when requested.
 
-If the user has already stated the desired output format, do not ask
-again.
+#### C. Individual Images + Presentation Board
+
+-   Deliver every supplied viewpoint as a separate visualization.
+-   Also deliver one unified presentation board containing those views.
 
 ### 4.3 Question 2: Seasonal Environment
 
@@ -428,6 +534,40 @@ already supplied. Apply the fixed lighting restrictions in Section 3.
     separate from the three preference questions.
 -   Never block the workflow with questions whose answers are not
     essential.
+
+### 4.6 Architectural Enhancement Consultation and Approval
+
+Inherit answers already provided about building intent, approved
+references, switch choices, output, season, weather, and time. Record
+the Master Switch, the Architectural Detail Switch for each category,
+and the Environmental Enhancement Switch separately under Section 2.6.
+Use OFF for switch states without an applicable user decision.
+If a requested enhancement scope is missing, ask one consolidated scope
+question covering only the missing architectural or environmental
+scope. Offer relevant component categories for architectural work.
+Include the question in the consultation limit in Section 4.1. Use an
+explicit request to enable the Master Switch as permission to prepare
+the architectural proposal. Establish separate user approvals for
+the architectural and environmental scopes when both are requested.
+Completion class or a supplied reference alone grants no permission to
+add details.
+
+Present the proposed shared design record from Section 6.3.1 for approval
+as a single concise package. Identify building IDs, enabled categories,
+what appears where, the reference basis, what stays fixed, and any
+`UNCERTAIN` or `UNVERIFIED` items that affect the scope. Obtain approval
+before an enhanced representative test or any enhanced delivery. Reuse
+an existing explicit approval when it covers the same record and scope.
+For a changed category, location, arrangement, or design rule, get
+approval for the change. Preserve the approved parts that remain valid.
+
+If a switch is off or approval or required evidence is pending, leave
+the affected scope inactive, pending, or blocked as appropriate.
+Continue the authorized original-design treatment and any independently
+enabled, approved, and feasible work. When the user has requested only
+an enhanced test, wait for the relevant approval or follow the fallback
+in Section 7.5 if a prerequisite cannot be met. Keep the original output
+and scene-setting consultation rules in Sections 4.2–4.5.
 
 ------------------------------------------------------------------------
 
@@ -489,6 +629,17 @@ If that is unavailable, mark the view blocked under Section 7.5.
 Report the method and checks performed. Claim strict fidelity only
 after verification and limit conclusions to the supplied 2D view.
 
+The Optional Architectural Enhancement scope in Section 2.6 is a
+separate approval from presentation enhancement. Apply the strict
+fidelity checks to approved details as well as to original-design
+results. Check the approved placement in each source view before
+editing. Use the source pixel grid to define the approved edit area and
+the immutable protection area. Include silhouettes, existing openings
+and detail, roof edges, structural lines, site boundaries, and technical
+annotations in protection. Keep the approved edit area disjoint from it.
+When a safe projected edit area cannot be established, leave that
+detail unrendered in the affected view and apply Sections 6.3.1 and 7.5.
+
 ### 5.4 Board Production and Typography
 
 -   Use deterministic composition to arrange completed views. Verify
@@ -516,9 +667,94 @@ Never claim to have:
 Distinguish clearly between completed work, partially completed work,
 and recommendations that still require user action.
 
+### 5.6 Protection for Approved Architectural Details
+
+Before using the module, verify that the available tools can render or
+composite the approved detail on the original grid, enforce the approved
+edit area, and compare the result with both the source and the design
+record. Check mask dimensions, orientation, alignment, and coverage on the
+actual viewport. Include anti-aliased edge pixels, ambiguous junctions,
+and foreground occluders in immutable protection. Use inward-only
+feathering inside the approved edit area. Keep every editing weight in
+protected pixels at zero.
+
+When a tool can affect the protected pixels, composite the candidate
+into the approved region on the original grid and deterministically
+reinsert the exact source pixels in immutable protection before saving.
+Check the enhancement pass for zero differences outside its approved edit area
+against the corresponding pre-pass image. Before encoding, compare
+the protected pixels with the source and retain the checked pre-encode
+pixels until final verification. A separate visual treatment follows its
+own scope and must pass the same final protection checks. Prompts and
+reference images alone give no enforceable protection.
+
+For any output that requires exact pixel protection, prefer PNG or TIFF
+with a lossless encoding. Save the intended final file, reopen it, and
+fully decode it. Verify its format, dimensions, orientation, channel
+layout, and sample precision on the source grid. Compare its decoded
+protected samples with the corresponding source samples, including
+alpha when protected. Compare stored sample values before any
+display-oriented conversion that would change those values.
+
+Record the editing-stage and final-file comparison results separately.
+If the final check differs, compare the reopened protected samples
+with the pre-encode samples to distinguish encoding, export, or
+decoding changes from editing changes. JPEG and other lossy encodings
+cannot serve as evidence of exact pixel equality. If the final lossless
+file cannot be decoded and reliably compared, mark final pixel protection
+`UNVERIFIED` and withhold any claim of exact equality. Apply the
+failure and retry rules in Section 7.5.
+
+Prefer a deterministic localized method when it can represent the
+approved design. Use strict, localized rendering or compositing for
+plans, elevations, sections, and annotated views. Keep source technical
+lines, annotations, and grids immutable. If no verified method can
+meet these limits, block the enhancement and apply Section 7.5.
+
+### 5.7 Skill Execution Identity
+
+Record how the skill was executed before reporting work. Track the
+execution identity and the rendering or delivery status as separate
+fields. Use the run manifest or report to record the source path,
+known revision, and available discovery or loading evidence.
+
+-   Report native discovery only when the native Skill catalog or
+    registry identifies the skill and its source.
+-   Report a native invocation or successful native loading only when
+    the runtime supplies evidence of that native action. A discovery
+    entry alone establishes discovery.
+-   When the user supplies the skill text or asks for it to be read
+    manually, label this route **MANUAL SKILL EXECUTION** and
+    **NOT NATIVE SKILL INVOCATION**. Describe a manual Markdown read as
+    a manual read, even when it reads the same file that a native
+    invocation would use.
+-   If native discovery or loading cannot be verified, record the
+    corresponding status as `UNVERIFIED`. If the available native
+    catalog has no matching entry, report it as not discovered in
+    that catalog.
+-   Report rendering and delivery separately using the actual task
+    state in Section 6.2. When only planning, inspection, or
+    documentation was requested, record rendering as not run.
+
 ------------------------------------------------------------------------
 
 ## 6. Workflow
+
+Follow this sequence when preparing the requested views.
+
+1.  Inspect the inputs and classify visible architectural completion.
+2.  Inventory identifiable architectural components and protected features.
+3.  Confirm whether architectural enhancement is wanted and inherit known preferences.
+4.  Prepare the shared architectural design record if enhancement is requested.
+5.  Obtain the user's approval for the proposed details and record its scope.
+6.  Process and check one representative view.
+7.  Apply the architectural and environmental visual treatment within each approved scope.
+8.  Check cross-view design consistency and visual consistency.
+9.  Verify files and reconcile delivery against the selected output option.
+
+On the default original-design path, skip the proposal and approval
+steps for architectural additions. Keep the original consultation,
+per-view quality checks, and output requirements.
 
 ### 6.1 Input Inspection
 
@@ -553,6 +789,36 @@ evidence. Ask the user if the distinction materially affects the task.
 If an expected viewpoint is missing, ask the user to provide it. Do not
 invent a replacement.
 
+#### 6.1.1 Architectural Completion
+
+Assess completion from the supplied views and any verified design
+references. Classify individual buildings when their completion varies.
+
+| Completion class | Observable evidence | Default handling |
+|------------------|---------------------|------------------|
+| Completed architectural model | The supplied evidence describes the intended form, openings, and principal details. | Preserve existing detail and apply the original-design visual treatment. |
+| Partially completed architectural model | Some faces or components are developed and others lack detail or supporting evidence. | Preserve developed parts. Consider only named gaps with user intent, evidence, and approval. |
+| Rough white model | Primary form is visible with limited articulation in the supplied evidence. | Preserve what is present. Scope possible detail enhancement only when the user wants it. |
+| Massing model | The input primarily describes placement, envelope, and relationships between volumes. | Preserve the massing. Use approved, evidence-backed detail proposals within the envelope when requested. |
+
+White or gray materials alone do not establish completion or enhancement
+need. A white model can already encode a resolved design, and low detail
+can be the intended presentation. Record the observed evidence and mark
+the classification `UNCERTAIN` when the available views cannot support
+one. A design reference is an evidence source for any class, with scope
+limited to the elements and building identity it supports.
+
+#### 6.1.2 Architectural Component Inventory
+
+For each building ID and supplied view, record existing, proposed, and
+`UNCERTAIN` components, including the six categories in Section 2.6.
+Identify existing floor references, roof form, openings, structural lines,
+and silhouette segments that require protection. Record which face or
+roof area each component belongs to, its sightline or occlusion where
+visible, and the source view or reference that supports it. Preserve
+existing features in every category, including ones that are disabled for
+new additions.
+
 ### 6.2 Viewpoint Manifest
 
 Record one row per requested viewport, including expected views whose
@@ -563,6 +829,11 @@ output path, and acceptance result with reasons.
 Use statuses pending, processing, accepted, failed, blocked, or source
 substitute. Use the corresponding export as the camera authority.
 Reconcile delivery against this manifest.
+
+For an enhancement request, record the shared design revision and
+approval, per-view masks and verification status, and any fallback
+treatment used by that view. Keep the same per-view attempt and
+corrective retry count across the visual and enhancement stages.
 
 ### 6.3 Establish a Project Visual Baseline
 
@@ -602,6 +873,49 @@ Reference roles must remain distinct:
 Do not let a style reference override the geometry of the Rhino source
 image.
 
+#### 6.3.1 Shared Architectural Design Record
+
+Before approval, create one project-wide, versioned record for all
+affected views. Reference the source exports, available design references,
+stable building IDs, and the completion and component inventory. Keep
+recorded placements tied to the same faces, existing levels and roof
+areas. Reuse the record across axonometric, elevation, plan, section,
+and other supplied views.
+
+For each proposed component or repeated group, record the category,
+building and face or roof area, feature ID, reference basis, existing
+level or spatial anchor, placement and repetition rules, and any
+available approved dimensions. Record the architectural and environmental
+switch states separately under Section 2.6, the scope and source of the
+user's approval for each, the record revision, and any
+`UNCERTAIN` design decisions. Leave unsupported dimensions unset and
+render only details whose required constraints can be verified. Record
+the existing roof form, floor count, and protected envelope as shared
+constraints where the source supports them. Mark unverified constraints
+and withhold any detail that relies on them. For example, withhold
+repeated windows when the existing levels needed for spacing are
+unverified. Preserve the supplied form and visible floor lines.
+
+For each view, map the same approved IDs to their expected appearance,
+document the visibility and occlusion evidence, and record approved edit
+and immutable protection regions on the identified source grid. Record
+the source dimensions, projection, and mask alignment checks.
+Existing drawings and views establish actual relationships. Approved
+design references or user decisions can supply design intent for
+proposed details. When the available views
+cannot verify a detail's extent, alignment, or spatial relationship,
+mark the detail `UNVERIFIED` for that view. Omit the unsupported
+depiction, keep its source pixels, and record the reason. Document
+demonstrable occlusion or exclusion from the frame so the detail is not
+drawn through an occluder or beyond the source framing. If omission
+would make visible views disagree, block that detail as a group and
+apply Section 7.5.
+
+Treat approval as applying to the recorded revision. Once approved,
+use the representative view as a test of the shared record. A successful
+test is a visual reference for the other views under Section 6.3,
+with unchanged source camera and geometry authority.
+
 ### 6.4 Rendering Preparation
 
 Before processing:
@@ -616,6 +930,13 @@ Before processing:
 8.  Establish the intended deliverables and output paths.
 
 Do not begin unrestricted generation before these checks are complete.
+
+For architectural additions, finish the component inventory, confirm
+the applicable category switches, and obtain approval for the shared
+record under Section 4.6. Verify tool capability, exact per-view
+alignment and protection, and consistency of the planned projection
+before treating any view. Resolve an unsupported detail through the
+original-design fallback in Section 7.5 when it cannot be verified.
 
 ### 6.5 Individual View Visualization
 
@@ -645,6 +966,13 @@ Do not force identical visual compositions onto different viewpoints.
 Each image must retain the purpose and characteristics of its original
 view.
 
+For an approved enhancement, start with the view that shows the
+proposed details and their protected context most clearly. Check each
+result against the approved positions and rules as well as the original
+source. Keep architecture and environment within their respective scope.
+When a representative enhancement fails, apply Section 7.5 before
+continuing with any dependent view.
+
 ### 6.6 Multi-View Consistency Pass
 
 After the individual views have been processed, compare them as one
@@ -661,6 +989,15 @@ Check:
 -   Watercolor intensity.
 -   Brightness and contrast.
 -   Overall visual identity.
+
+For approved architectural details, compare the results against the same
+recorded revision and stable building and feature IDs. Verify balcony
+location and repetition, existing floor count and level alignment, roof
+form, window placement and rhythm, railings, and visible AC assignments
+where applicable. Respect view-specific occlusion. Never infer
+unsupported spatial relationships to make the views appear consistent.
+Record evidence gaps and resolve affected details as a group under
+Sections 6.3.1 and 7.5.
 
 Correct inconsistencies using the shared project visual baseline.
 Each view has at most one corrective retry across all stages under
@@ -753,9 +1090,28 @@ check as unverified and do not accept it as strict fidelity.
 Do not claim pixel-level or dimensional accuracy unless a suitable
 comparison or model-based verification method has actually been used.
 
+For exact pixel protection, record the source and protected region and
+check the decoded samples of the saved, final lossless file under
+Section 5.6. Require zero changed protected pixels across all protected
+channels. Report editing-stage protection and final-file protection
+separately. Treat a lossy export or a missing final comparison as
+`UNVERIFIED` for exact equality. An overlay or a successful in-memory
+check alone does not establish equality in the final file.
+
 If a critical discrepancy remains unresolved, do not label the image as
 geometry-verified. Apply the failure and substitution rules in
 Section 7.5.
+
+When Optional Architectural Enhancement is used, compare the result with
+the original source and the approved revision. Verify that the immutable
+protection pixels match the source exactly, the enhancement pass changes
+only permitted coordinates, and the allowed additions match their
+approved category, face or roof area, placement, and repetition. Verify
+the original floor count, building heights, envelopes and spacing,
+silhouettes, source composition, and still-visible existing details.
+Record any required check that cannot be performed as `UNVERIFIED`.
+Protected pixel equality establishes fidelity in the checked pixels.
+Verify the additions separately against the design record.
 
 ### 7.2 Level 2: Visual Identity Checks
 
@@ -785,6 +1141,12 @@ Verify:
 -   Typography is readable and factually supported.
 -   Board spacing, hierarchy, and margins are coherent.
 -   No view appears to belong to a different project or visual identity.
+
+For enhanced assets, confirm one shared revision across the approved
+depictions. Check common floor and roof references, approved component
+IDs and arrangement, and the projected appearance in each view. Inspect
+occlusion and any `UNVERIFIED` feature records. Apply Section 7.5 before
+accepting an unresolved contradiction or assembling a board with it.
 
 ### 7.4 Level 4: File and Delivery Checks
 
@@ -826,6 +1188,32 @@ Verify:
     view is present as an accepted render or approved labeled substitute.
     Disclose substitutions. A board missing mandatory views is
     incomplete and may be shared only as a labeled draft with approval.
+
+#### Architectural Enhancement Failure or Fallback
+
+Use the safe original-design path when the approved addition cannot be
+verified or the required protection is unavailable. An unmet
+prerequisite blocks the affected detail before processing and consumes
+no attempt. For a view with no attempt yet, use its initial attempt on
+safe original-design treatment when that treatment is in scope. If
+enhancement has already been attempted, use an existing verified
+original-design result when it meets the current scope, or use the
+remaining corrective retry for a controlled original-design result
+when available. If there is no retry and no suitable verified result,
+mark the affected view failed or incomplete and stop correcting it.
+Apply the same per-view budget to representative tests, consistency
+corrections, and fallback. Revising the design record does not reset
+that budget. Use protected methods throughout.
+
+Keep the same fallback design for all affected views. When a required
+depiction is `UNVERIFIED` or would show a contradictory feature, omit
+that detail consistently and preserve the source design in affected
+views. Keep the selected file arrangement. Record omitted additions,
+protected source appearance, and any incomplete enhancement in the
+manifest and delivery summary. If the user required the omitted
+enhancement, disclose the incomplete scope and obtain approval before
+publishing an unenhanced partial deliverable. The readable original
+substitute still requires its own explicit approval and labeling.
 
 ------------------------------------------------------------------------
 
@@ -910,6 +1298,20 @@ Examples:
 -   Reopen final files and check their format, size, count, and view
     IDs against the delivery option and manifest. Report mismatches
     as incomplete.
+-   For exact pixel protection, prefer lossless PNG or TIFF. Reopen and
+    fully decode the final file, compare its protected samples with the
+    source under Sections 5.6 and 7.1, and record the encoding, the
+    comparison region, and the final result separately from the
+    editing-stage check. A JPEG or other lossy copy may serve as a
+    preview. Use the verified lossless file for exact-pixel acceptance.
+    If the exact final comparison cannot be made, report it as
+    `UNVERIFIED`.
+
+-   For an enhancement run, keep the approved shared design revision,
+    protection and edit checks, and per-view status with the working
+    records for the run. Keep the user's selected deliverable structure
+    and record which final files correspond to that revision or its
+    original-design fallback.
 
 ### 8.5 Final Delivery
 
@@ -924,6 +1326,11 @@ After completion, provide:
 
 Only report a deliverable as completed after it has actually been
 generated and checked.
+
+For optional architectural enhancement, summarize the applied approved
+categories, any `UNCERTAIN` or `UNVERIFIED` items left out, and any
+original-design fallback or incomplete scope. Apply the substitute and
+board delivery rules in Section 7.5.
 
 ------------------------------------------------------------------------
 
@@ -944,6 +1351,23 @@ when it cannot be completed.
 An approved change applies only to the specific element or area the user
 authorized. It does not grant permission to redesign unrelated parts of
 the project.
+
+The original preservation path remains the default. Apply Section 2.6:
+all switches default to OFF. Architectural detail work requires the
+Master Switch, the enabled Architectural Detail Switch category, and
+approval of that scope. Environmental presentation enhancement requires
+its own Environmental Enhancement Switch and approved scope. Switching
+either scope off leaves the other independently enabled and approved
+scope active. The switches do not substitute for approval.
+
+Within the optional architectural module, preserve the source envelope
+and the other invariant geometry and protection requirements. Source
+images govern camera, projection, and framing for all paths. Scope an
+exterior-projecting balcony as a separate design change and obtain
+explicit approval for that volume and placement before executing it.
+Retain the original height, floor count, building position, primary
+proportions, and camera constraints. A separately requested model edit
+or redesign remains subject to the original scope rules.
 
 Additional rules:
 
