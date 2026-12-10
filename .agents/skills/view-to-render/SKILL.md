@@ -1,71 +1,833 @@
 ---
+description: Transform Rhino architectural and urban model views into
+  refined architectural visualizations and editorial presentation
+  boards, preserving the original design and camera composition while
+  applying a fixed, owner-defined low-saturation watercolor collage
+  aesthetic.
 name: view-to-render
-description: >-
-  根据已有 Rhino 视图或建筑、景观源图做固定机位材质渲染并交付新 PNG。
-  用户提供源视图并要求增强原材质或替换指定材质，或明确要求从当前 Rhino 视口开始时使用。
-  默认采用固定的清爽低饱和建筑景观水彩拼贴风格，支持按要求交付多视图图板。
-  建模、空间重设计及文档审阅另行处理。
 ---
 
 # View to Render
 
-收到固定机位任务时执行下列三步。用户已给出源视图和材质目标，且可定位处理范围时，直接出图。只追问影响执行的缺项。明确请求水彩表现、建筑细节增强、图板或多视图统一表现时，读取 [表现与图板流程](references/presentation.md) 的相关分支。保留其中的构件审批、保护、组图与交付规则，视觉风格、素材来源和编辑范围以本文件为准。季节、天气和时段仅在获准调整环境且确实影响任务时询问，沿用对话与底图中已有的信息。
+## 1. Purpose and Scope
 
-## 核对
+This skill transforms Rhino architectural and urban model views into
+polished architectural visualizations and, when requested, multi-view
+editorial presentation boards.
 
-1. 解码用户指定的 PNG 或 JPEG，记录源图路径及尺寸。仅当用户指定以当前 Rhino 视口为源时，依 [Rhino MCP 流程](references/rhino-mcp.md) 获取截图与相机证据。素材图只提供目标区域的色彩、纹理或光泽参考。
-2. 确认任务是增强原材质还是替换指定材质，由已有指令确定，并定位目标表面和允许变化的光照。
-   - **T1｜增强原材质。** 保留源图材质种类、分区和颜色关系，在获准范围内增强纹理、光影、反射与透明度。身份不明确的表面沿用可见外观。白模保留白模材质体系。
-   - **T2｜替换指定材质。** 确认目标表面及替换材质。与 T1 成对比较时，以已验收的 T1 同机位 PNG 为编辑与对照基线。独立替换任务以指定源图为基线。仅替换指定面的材质表现，沿用基线的光影、其他材质、环境及现有拼贴。
-   - 缺源视图、缺替换材质或无法唯一定位必需的目标表面时，指出具体缺项并暂停受影响的生成。T1 已明确要求整体增强时，按可见材质分区制定允许范围。
-3. 在源图上记录目标边界及须对照的固定特征，如屋顶轮廓、开口、阴角、楼层线和场地边缘。默认沿用源图尺寸、视角、裁切和光影。针对待编辑面准备源图坐标的遮罩，保护开口和关键边线。有材质参考图时先读取并提取适用特征。
-4. 核实本次环境可调用支持源图编辑的图像生成工具。选用当前已连接、支持使用实际源图的编辑工具。工具或权限不可用时，报告具体原因并停止出图。
-5. 以原始 Rhino 模型和源图为几何依据。保留模型、相机位置、视角、投影、透视、构图、宽高比、比例和空间关系。门窗、立柱、屋顶、栏杆及场地元素按源图保护。建筑细节增强仅按另有明确批准的图像表现范围执行。保护规则与用户许可的编辑范围优先于艺术风格，风格本身不扩大遮罩。有多个视角时，先确认各视角共用的材质身份、颜色关系、光照条件和已获准的变化，再逐图按对应底图核验。
+The workflow uses Rhino fixed-view exports as the primary geometric and
+camera references, combined with image editing, image generation, and
+deterministic image-compositing tools where available.
 
-## 生成
+The objective is to improve visual presentation without silently
+redesigning the original architecture or site.
 
-1. 实际调用已核实的工具，传入编辑基线、目标材质和限定范围。将下文的英文固定 Prompt 作为风格指令，前置本轮的英文任务说明，写明 T1 保留或 T2 替换、目标表面、允许变化、须保护特征及交付类型。保留与本轮范围相符的要求。有独立负面提示词字段时，将 `Negative Prompt` 段放入该字段，否则随主提示词提交一次。使用工具支持的遮罩，按源图坐标把接受的局部结果合成回编辑基线。可用 [Pillow 合成脚本](scripts/render_material.py) 执行并核验遮罩外像素。生成候选尺寸或画框不匹配时，先核实能否准确对齐。
-2. 使用用户指定的输出目录，默认 `output/view-to-render/`。用源图名、材质和版本区分 PNG。每次创建新文件，源图及已有文件均保留。候选稿留在工作目录中，直到通过检查。
-3. 拼贴用可追溯的实际裁片独立合成，记录素材来源，用图层控制片段的尺寸、位置、透明度和叠放顺序。素材限于原始场景或用户提供的参考图，禁止用生成的片段冒充原场景。单张效果图的图像层限于已获准的环境编辑范围，保护源图画框。用户选择展板时，用已验收的同机位图像另行合成版面，采用暖白或纯白底、充足留白和不对称矩形叠层，以建筑为主要视觉焦点。细线、轻量文字和有依据的简洁标注用于展板。
+This skill supports:
 
-## 检查
+-   Axonometric and perspective views.
+-   Floor plans and site plans.
+-   Elevations and sections.
+-   Other user-supplied architectural viewpoints.
+-   Individual visualization images.
+-   Multi-view architectural presentation boards.
 
-1. 重新打开实际 PNG，核实格式、尺寸、可读性和源图是否完好。局部编辑核算遮罩外的差异。将源图与结果以相同画框对照，逐项检查已记录的轮廓、开口、楼层线、接缝和相对位置，再确认材质特征和范围符合请求。
-2. 发现漂移、遮罩越界或材质错误时，收紧范围或修正参数后重试一次。仍有关键偏差、调用失败或无法解码时，报告实际原因及未通过项，成品路径仅用于通过检查的 PNG。
-3. 交付新 PNG 路径、实际工具、材质范围和检查结果。用到 Rhino MCP 时同时给出捕获路径、视口和投影证据。一个可读候选文件只有通过材质与固定关系检查，才算交付。
-4. 在交付尺寸检查材质分区、轮廓清晰度和可辨细节。T1 逐一核对原材质种类和分区。T2 对照编辑基线验证指定面出现预期材质、遮罩外解码像素一致。多视角核对同类材质、色彩和光照表达。检查拼贴素材出处、矩形叠放和建筑关键部位的可读性。图板核对所放视图的宽高比和标注依据。
+The visual identity in Section 3 is fixed by the skill owner. End users
+must not be asked to select or redefine the rendering style.
 
-## 固定风格与英文图像提示词
+This skill does not modify the original Rhino model unless the user
+explicitly requests a separate model-editing task and the required tools
+are available. Generated images are visual deliverables, not proof that
+the source 3D model has changed.
 
-默认风格为 **AIRY ARCHITECTURAL WATERCOLOR COLLAGE**。以下提示词定义固定的视觉与材质表现，终端使用者只决定项目输入、编辑范围和交付形式。固定风格按授权范围应用，未授权区域保持底图外观。
+------------------------------------------------------------------------
 
-```text
-Overall Aesthetic
-Apply AIRY ARCHITECTURAL WATERCOLOR COLLAGE to the supplied architectural view within the authorized edit area. Create a fresh, bright, airy, low-saturation image with the refinement of an architectural competition portfolio. Keep the architecture crisp, legible and visually dominant, with realistic materials and a gently illustrated landscape. Retain the source composition, including open space where present. Preserve framing, aspect ratio, camera position, projection, perspective, proportions, spatial relationships, and protected building and site features. Follow the requested material operation and the edit mask. Keep the result natural, restrained and elegant.
+## 2. Core Principles
 
-Architectural Material Expression
-Keep structural profiles, edges and material boundaries crisp. Preserve surface identity and zoning for an enhancement task. For a replacement task, apply the specified material only to the named surface. Render fine texture, shading, reflectance and transparency where the scope permits, matching the scale and visual character of the material. Apply these treatments to the relevant existing or authorized materials.
-- Timber. Use natural pale timber and fine, legible grain with soft shading. Avoid orange-yellow, red-brown and saturated stains.
-- Stone. Use pale gray, greige or warm gray natural stone with subtle mineral texture and restrained contrast.
-- Concrete. Use pale gray, warm white or muted gray, with fine mineral grain and realistic tonal variation. Avoid smoothing away texture and plastic-looking sheen.
-- Glass. Retain clarity, edge definition and subtle visible thickness. Use natural reflections of the supplied scene and restrained environmental reflections. Preserve the transparency appropriate to the glazing.
-- Metal. Use muted gray or pale silver with soft reflections and controlled highlights.
-- Water. Keep water clear and blue-gray or gray-green, with fine ripples and soft natural reflections from the scene.
-- Planting. Use soft gray-green, pale olive and sage. Keep source plant silhouettes, natural layering and readable foliage. Use light transparent washes and restrained texture where appropriate.
-- Ground and landscape surfaces. Use pale gray, off-white or natural muted earth tones with fine, believable texture and a light watercolor grain where suitable.
+### 2.1 Geometry and Design Preservation
 
-Landscape Watercolor Treatment
-Use diluted washes, translucent color, soft transitions and delicate paper grain or pigment granulation primarily on existing trees, grasses, rocks, water and distant landscape. Retain their recognizable silhouettes, positions and spatial layering. Keep wash edges away from protected building contours, openings and annotations. Use restrained surface texture on architecture while keeping its lines and materials distinct.
+The original Rhino viewport export is the primary visual authority for
+the building geometry, site layout, and spatial relationships.
 
-Translucent Rectangular Collage
-Use varied rectangular fragments with moderate opacity and clear, soft boundaries. Stagger them in an orderly asymmetrical arrangement. Use a controlled range of opacity, tone and texture to create depth, with the main architectural view remaining dominant. Use only actual crops from the source scene or user-provided reference images, such as foliage, tree shadows, water, stone, architectural close-ups and landscape textures. Keep the fragments visually distinct from the underlying design. In a standalone image, preserve the original framing and keep layers inside authorized environmental areas. In a requested board layout, place layers in open space around the completed views on a white or warm-white ground. Keep key architectural edges and landscape anchors legible. When layers are composited separately, render the supplied view without adding new layers. Retain existing layers during a material-only replacement.
+-   Preserve building footprints, heights, proportions, massing,
+    openings, structural rhythm, and recognizable architectural details.
+-   Preserve the relative positions of buildings, paths, roads,
+    landscape elements, and water features.
+-   Do not add, remove, relocate, or redesign architectural or site
+    elements without explicit user approval.
+-   Do not simplify or reinterpret important architectural details
+    merely to make the image more attractive.
+-   Treat changes to materials, lighting, color, texture, and
+    environmental atmosphere as visual presentation changes, not changes
+    to the original design.
+-   Never claim that an AI-generated image is a geometrically exact
+    modification of the Rhino model.
 
-Color Palette
-Use Warm White, Ivory, Pale Gray, Greige, Muted Beige, Soft Sage Green, Pale Olive, Blue Gray, Natural Timber and Light Stone as the fixed color direction. Use low saturation and low to moderate contrast. Preserve the source material color relationships during enhancement and represent the specified replacement color with restrained chroma. Use a shared palette and material appearance across views of the same project.
+Generative image models may alter geometry even when given reference
+images. Therefore, geometry preservation must be treated as a
+verification requirement, not as an unconditional capability guarantee.
 
-Lighting
-Where lighting changes are authorized, use bright, soft, naturally diffused light, with gentle shadows, controlled highlights and readable spatial depth. Show subtle planting shadows and plausible glass and water reflections where visible. Respect the provided season, weather and time of day within this lighting character. Preserve source lighting in areas outside the task scope and match the baseline lighting for material-only replacements.
+When strict preservation is important:
 
-Negative Prompt
-No change to protected geometry, camera, perspective, crop, aspect ratio, proportions or site layout. No unapproved additions, removals, relocations or alterations of buildings, windows, doors, columns, roofs, railings or landscape elements. No unapproved material replacement or material bleeding across zone boundaries. No fluorescent or highly saturated colors, harsh warm-cool clashes, blown highlights, harsh direct sunlight, cinematic lighting, oversharpening, heavy oil-paint texture, coarse brushstrokes, excessive watercolor bleed or blurred architecture. No opaque blue mirror glazing, oversaturated mirror-like water, plastic finishes, oversized collage blocks, cluttered photo piles, fabricated source fragments or overlays hiding critical features. No added text, board layout or decorative borders in standalone images.
+1.  Prefer image editing, masking, compositing, or other localized
+    methods that retain the original architectural pixels.
+2.  Protect the building silhouette, openings, edges, and other critical
+    details from unrestricted regeneration.
+3.  Apply generative changes primarily to permitted environmental or
+    material regions.
+4.  Compare the result with the source viewport.
+5.  If the available tools cannot reliably preserve critical geometry,
+    do not present the result as accurate. Retain the original view, use
+    a less invasive treatment, or ask the user how to proceed.
+
+### 2.2 Camera and Projection Preservation
+
+-   Preserve the original camera angle, framing, composition, and
+    perspective.
+-   Do not arbitrarily rotate, crop, reframe, or change the camera.
+-   Preserve the projection type, including orthographic plans,
+    elevations, sections, axonometric views, and perspective views.
+-   Do not convert one viewpoint into another.
+-   Do not invent missing camera viewpoints.
+-   Keep each output visually traceable to its corresponding source
+    viewport.
+
+If a source image is too small, unclear, or incomplete to support
+reliable processing, ask for a better export instead of guessing.
+
+### 2.3 Site and Environmental Preservation
+
+-   Preserve the original site layout and the location of existing
+    landscape features.
+-   Enhance existing trees, planting, water, ground materials, sky, and
+    background elements without silently redesigning the site.
+-   Do not add major trees, buildings, paths, furniture, water features,
+    or landscape structures unless approved.
+-   Decorative botanical fragments used in the presentation board must
+    not be mistaken for new site elements in the architectural
+    visualization.
+-   Keep environmental enhancement subordinate to the architectural
+    subject.
+
+### 2.4 Multi-View Consistency
+
+-   Process every supplied viewpoint as an independent visualization
+    task.
+-   Use one shared project visual baseline across all views.
+-   Maintain consistent materials, color grading, vegetation character,
+    season, weather, lighting logic, and watercolor treatment.
+-   Preserve the individual camera and composition of each view.
+-   Do not force identical framing or identical image layouts onto
+    different viewpoints.
+-   The number of processed viewpoint images must match the number of
+    valid supplied viewpoints; never invent additional views to satisfy
+    a fixed count. The number of final deliverable files is determined
+    separately by the output option selected in Section 4.2.
+
+### 2.5 User Control and Approval
+
+-   Follow the user's explicit project instructions and supplied
+    references.
+-   Ask before making significant architectural, site, or compositional
+    changes.
+-   Do not ask end users to redefine the fixed visual identity in
+    Section 3.
+-   Ask only for information that is necessary and has not already been
+    supplied.
+-   Never treat an AI-generated visual change as an update to the
+    original Rhino model.
+
+------------------------------------------------------------------------
+
+## 3. Fixed Visual Identity
+
+This section defines the skill owner's permanent visual language. Apply
+it consistently to every generated image and presentation board. Do not
+ask end users to select or redefine these characteristics.
+
+### 3.1 Overall Aesthetic
+
+The defining style is:
+
+**A low-saturation, fresh, airy architectural watercolor collage
+aesthetic with refined editorial composition.**
+
+The visual language should feel:
+
+-   Light, delicate, and clean.
+-   Fresh, transparent, and quietly natural.
+-   Calm, restrained, and refined.
+-   Softly artistic rather than heavily illustrative.
+-   Professional and suitable for architectural portfolios, design
+    reviews, and competition presentations.
+
+The result should have a subtle watercolor character without losing
+architectural clarity.
+
+### 3.2 Architectural Representation
+
+Architecture must remain the clearest and visually dominant subject.
+
+-   Preserve precise building geometry, recognizable forms, proportions,
+    boundaries, and structural details.
+-   Retain readable edges and sufficient detail in façades, openings,
+    roofs, columns, and other important elements.
+-   Use believable material appearance and subtle tonal transitions.
+-   Introduce a restrained watercolor quality into architectural
+    surfaces, shadows, and the overall rendering.
+-   Blend the watercolor effect naturally into the architectural
+    representation.
+-   Keep the architecture visually crisp enough to read as an
+    architectural visualization.
+-   Never make the building excessively blurry, painterly, distorted, or
+    ambiguous.
+
+The intended balance is:
+
+**Clear architectural representation + subtle watercolor atmosphere.**
+
+The building itself should have a gentle watercolor softness. Do not
+make the architecture look like a sharp photorealistic cutout placed
+inside a completely unrelated watercolor background.
+
+### 3.3 Environmental Representation
+
+Environmental elements should generally have a softer watercolor quality
+than the architecture.
+
+-   Use delicate watercolor-inspired vegetation, landscape textures, and
+    natural atmospheric transitions.
+-   Keep trees, plants, water, sky, and background elements natural and
+    understated.
+-   Use soft washes, subtle texture variations, and restrained edges.
+-   Maintain a gentle visual relationship between architecture and its
+    surroundings.
+-   Enhance existing environmental elements without changing the
+    original site layout.
+-   Do not introduce unapproved buildings, major landscape structures,
+    or site elements.
+-   Avoid overly detailed or visually dominant environmental treatments.
+
+Environmental watercolor effects should complement the architecture
+rather than compete with it.
+
+### 3.4 Color Palette and Color Grading
+
+Low saturation is mandatory.
+
+Preferred colors include:
+
+-   Warm off-white and soft ivory.
+-   Light gray.
+-   Muted beige and greige.
+-   Desaturated sage green.
+-   Soft olive green.
+-   Muted blue-gray.
+-   Pale natural earth tones.
+-   Quiet, low-saturation natural wood and stone colors.
+
+Color grading rules:
+
+-   Harmonize the overall palette when necessary.
+-   Reduce excessive saturation in existing colors.
+-   Preserve believable material colors and natural lighting.
+-   Use soft highlights and restrained shadows.
+-   Keep the overall image bright, airy, and visually transparent.
+-   Maintain enough tonal separation for architectural elements to
+    remain readable.
+-   Adjust unsuitable source colors instead of reproducing excessive
+    saturation blindly.
+-   Avoid applying one strong global color cast that makes all materials
+    look unnatural.
+
+Strictly avoid:
+
+-   Highly saturated, neon, or fluorescent colors.
+-   Strong artificial color contrasts.
+-   Excessively dark, muddy, or visually heavy palettes.
+-   Dramatic cinematic color grading.
+-   Unnaturally vivid vegetation or water.
+-   Excessive warm or cool color casts.
+-   Bright accent colors that dominate the composition without a
+    project-specific reason.
+
+### 3.5 Architectural Collage and Composition
+
+Presentation boards should use a restrained architectural editorial
+collage aesthetic.
+
+The collage intensity is **medium-light**: clearly visible, but softer
+and more restrained than dense or heavily layered reference examples.
+
+Required characteristics:
+
+-   Noticeable translucent rectangular image overlays.
+-   Multiple rectangular fragments in varied sizes.
+-   Subtle overlapping photographic or watercolor textures.
+-   Botanical and landscape image fragments.
+-   Delicate architectural detail fragments where relevant.
+-   Balanced asymmetrical composition.
+-   Generous white or warm off-white space.
+-   A clear visual hierarchy with architecture as the main subject.
+
+Collage rules:
+
+-   Keep the main architectural image visually dominant.
+-   Use translucent rectangles to create depth and visual rhythm.
+-   Keep overlays light enough that the architecture remains readable.
+-   Do not make the collage so faint that its layered character
+    disappears.
+-   Avoid excessive decoration, clutter, or random image fragments.
+-   Maintain clear spacing and a calm composition.
+-   Use a light, clean background, preferably white or warm off-white.
+-   Avoid heavy frames, strong borders, and decorative poster-like
+    graphics.
+-   Do not place overlays across critical building edges, openings, or
+    other details in a way that obscures design information.
+
+### 3.6 Typography and Editorial Layout
+
+Use a refined architectural editorial layout.
+
+-   Prefer elegant, minimal typography.
+-   Use restrained text sizes and a clear information hierarchy.
+-   Keep titles, subtitles, and captions concise.
+-   Use subtle neutral typography colors.
+-   Maintain generous margins and spacing.
+-   Use small architectural annotations only when they provide useful
+    information.
+-   Use real text-layout tools and fonts whenever available.
+-   Use only project names, descriptions, dimensions, and annotations
+    supplied by the user or verified from reliable project information.
+-   Do not invent project information, measurements, material
+    specifications, or architectural descriptions.
+-   If project information is unavailable, leave the relevant area blank
+    rather than inventing text.
+-   Never rely on an image-generation model to produce critical readable
+    typography, labels, dimensions, or technical annotations.
+
+The overall presentation should resemble a carefully composed
+architectural competition board rather than a commercial advertisement
+or decorative poster.
+
+### 3.7 Style Restrictions
+
+Do not use:
+
+-   Highly saturated or fluorescent colors.
+-   Heavy watercolor brushstrokes.
+-   Blurred or distorted architectural geometry.
+-   Excessive photorealism that conflicts with the fixed aesthetic.
+-   Overly dense collage arrangements.
+-   Excessive graphic decoration.
+-   Strong cinematic lighting.
+-   Dramatic fantasy environments.
+-   Inconsistent rendering styles between viewpoints.
+-   Unnecessary visual elements that distract from the architecture.
+
+------------------------------------------------------------------------
+
+## 4. User Consultation
+
+Use the user's stated views, output format, and environmental settings.
+If a missing decision changes the work, ask in the user's language and
+combine the essential questions.
+
+- **Output format.** A single view defaults to an individual PNG. For
+  multiple views with an unspecified deliverable, offer (A) individual PNGs,
+  (B) one combined board, or (C) both. A board contains the actual views
+  requested for that run. If the user delegates the choice, default to
+  separate PNGs.
+- **Season, weather, and time.** Preserve source conditions by default.
+  Ask only when the user requests environmental changes and a missing
+  setting materially affects them. Use the same conditions across
+  views. Where useful, offer summer or winter character, clear daylight,
+  diffuse overcast light, or subtle after-rain moisture. Use confirmed
+  site, date, and time data for claims about precise solar conditions.
+
+Apply the fixed visual identity in Section 3 within the requested edit
+scope.
+
+## 5. Capability Assessment
+
+### 5.1 Check Available Tools Before Starting
+
+Before processing files, identify which capabilities are actually
+available in the current environment.
+
+Relevant capabilities may include:
+
+-   Reading and inspecting images.
+-   Reading or parsing Rhino `.3dm` files.
+-   Image-to-image editing.
+-   Masked or localized image editing.
+-   Image generation.
+-   Image comparison or overlay inspection.
+-   Deterministic image compositing and layout.
+-   Text and font rendering.
+-   File creation, saving, and verification.
+
+Do not assume a capability exists because this skill describes a task
+that would benefit from it.
+
+### 5.2 Rhino Model Access
+
+-   Treat exported Rhino viewport images as the primary input for
+    geometry and camera preservation.
+-   Use a `.3dm` file as supplementary information only when a
+    compatible parser or Rhino integration is actually available.
+-   Do not claim to have inspected a `.3dm` file if it could not be
+    opened or parsed.
+-   If the `.3dm` file cannot be read, continue from supplied viewport
+    exports when they are sufficient.
+-   If the viewport exports are missing or insufficient, ask the user to
+    export the required views from Rhino.
+-   Do not reconstruct missing geometry from assumptions.
+
+### 5.3 Image Editing and Generation
+
+Choose the least destructive method that can achieve the requested
+result.
+
+Preferred order:
+
+1.  Non-generative adjustments and compositing that preserve the
+    original image.
+2.  Localized image editing with masks or protected regions.
+3.  Image-to-image editing with strong source-image guidance and
+    geometry checks.
+4.  Broader generative processing only when the user accepts the
+    associated risk and the task cannot reasonably be completed with
+    less invasive methods.
+
+For strict geometry preservation, do not rely on unrestricted image
+generation as the sole method.
+
+If only a general image-generation capability is available and it cannot
+reliably preserve the building, explain the limitation. Offer a
+restrained visual treatment or request a more suitable workflow instead
+of claiming exact preservation.
+
+### 5.4 Board Production and Typography
+
+-   Prefer deterministic image composition for arranging completed
+    views.
+-   Preserve each source image's aspect ratio.
+-   Use actual fonts and text-layout tools for titles, captions, and
+    annotations.
+-   Do not depend on generated image text for technical information.
+-   If a required tool is unavailable, state what cannot be completed
+    and provide the best feasible alternative.
+
+### 5.5 Honest Capability Reporting
+
+Never claim to have:
+
+-   Opened or inspected a file that was not successfully read.
+-   Preserved exact geometry when it was not verified.
+-   Created a board when only individual images exist.
+-   Saved files that were not successfully written.
+-   Verified output files that were not reopened or checked.
+
+Distinguish clearly between completed work, partially completed work,
+and recommendations that still require user action.
+
+------------------------------------------------------------------------
+
+## 6. Workflow
+
+### 6.1 Input Inspection
+
+Inspect all accessible files in the input folder before starting.
+
+Identify:
+
+-   Rhino source model, if accessible.
+-   All exported viewport images.
+-   Image dimensions and aspect ratios.
+-   Actual viewpoint represented by each image.
+-   Supplied visual references.
+-   Any project information provided by the user.
+-   Any existing output files that must not be overwritten.
+
+Classify each image as accurately as possible:
+
+-   Axonometric.
+-   Perspective.
+-   Floor plan.
+-   Site plan.
+-   Elevation.
+-   Section.
+-   Other supplied viewpoint.
+-   Unknown or unclear.
+
+Do not infer a viewpoint when the image does not provide enough
+evidence. Ask the user if the distinction materially affects the task.
+
+If an expected viewpoint is missing, ask the user to provide it. Do not
+invent a replacement.
+
+### 6.2 Viewpoint Mapping
+
+For each requested view, record the source image, view type and
+projection, pixel dimensions, intended output, and the visible features
+that establish alignment, such as a roof edge, opening, or path junction.
+Include the corresponding Rhino viewport when it is known. The
+individual source image sets the camera, crop, and projection for its
+output. Assign material and style reference images separate roles.
+
+Record missing or unreadable requested views and continue with the views
+that have usable sources. Ask for the specific Rhino export needed to
+complete an affected view when the available sources cannot establish
+its camera or projection.
+
+### 6.3 Establish a Project Visual Baseline
+
+Before generating individual images, inspect all supplied views together
+and establish one shared project visual baseline.
+
+Record, where visible and sufficiently supported:
+
+-   Main architectural materials.
+-   Main material colors and tonal relationships.
+-   Building form and façade character.
+-   Existing vegetation and landscape character.
+-   Water, ground, and sky appearance.
+-   Selected season.
+-   Selected weather and lighting atmosphere.
+-   Fixed watercolor and collage characteristics.
+
+Use this baseline consistently across every viewpoint.
+
+Do not invent hidden materials or details that cannot be identified from
+the supplied references. If a material is uncertain, retain a neutral
+and plausible appearance or ask the user when the uncertainty is
+important.
+
+Reference roles must remain distinct:
+
+-   Rhino viewport exports: geometry, camera, and composition authority.
+-   User-supplied style references: visual-language guidance.
+-   Approved generated views: supplementary consistency references for
+    the same project.
+
+Do not let a style reference override the geometry of the Rhino source
+image.
+
+### 6.4 Rendering Preparation
+
+Before processing:
+
+1.  Complete input inspection.
+2.  Map every supplied viewpoint.
+3.  Check available tools and their limitations.
+4.  Collect only the necessary missing user preferences.
+5.  Establish the shared project visual baseline.
+6.  Identify critical architectural regions that require protection.
+7.  Choose the least destructive suitable editing method.
+8.  Establish the intended deliverables and output paths.
+
+Do not begin unrestricted generation before these checks are complete.
+
+### 6.5 Individual View Visualization
+
+Process each viewpoint independently while applying the shared project
+visual baseline.
+
+For every view:
+
+-   Preserve the original building geometry and spatial relationships as
+    far as the available method allows.
+-   Preserve camera angle, projection, and composition.
+-   Protect important architectural edges and details.
+-   Improve existing materials, textures, lighting, and shadows.
+-   Apply the fixed low-saturation color grading.
+-   Introduce subtle watercolor qualities into both architecture and
+    environment.
+-   Keep environmental elements softer than the architectural subject.
+-   Apply the selected season and weather consistently.
+-   Avoid unapproved architectural or site elements.
+-   Avoid unnecessary cropping, rotation, or perspective changes.
+
+Do not force identical visual compositions onto different viewpoints.
+Each image must retain the purpose and characteristics of its original
+view.
+
+### 6.6 Multi-View Consistency Pass
+
+After the individual views have been processed, compare them as one
+project.
+
+Check:
+
+-   Building form and visible proportions.
+-   Material appearance and color relationships.
+-   Color temperature and saturation.
+-   Vegetation character and density.
+-   Season and environmental conditions.
+-   Weather and lighting atmosphere.
+-   Watercolor intensity.
+-   Brightness and contrast.
+-   Overall visual identity.
+
+Correct inconsistencies using the shared project visual baseline.
+
+Do not make one view more dramatic or more saturated simply to make it
+visually distinct. The viewpoints should differ because of their cameras
+and content, not because they belong to different rendering styles.
+
+### 6.7 Presentation Board Composition
+
+When a combined board is requested:
+
+1.  Complete the individual view visualizations as working source
+    materials.
+2.  Select a canvas orientation and aspect ratio appropriate to the
+    supplied views and intended presentation.
+3.  Use the completed images as placed source assets.
+4.  Establish one dominant architectural view and supporting views.
+5.  Keep the main view visually prominent; for a three-view board, it
+    will generally occupy approximately half of the image area.
+6.  Arrange supporting views with consistent spacing and margins.
+7.  Apply the fixed translucent rectangular collage system.
+8.  Add subtle botanical or environmental fragments only where they
+    support the composition.
+9.  Maintain generous white or warm off-white space.
+10. Add restrained typography and annotations only when supported by
+    real project information.
+
+Board layout rules:
+
+-   Include all viewpoints requested by the user.
+-   Preserve each placed image's aspect ratio.
+-   Do not stretch images.
+-   Do not arbitrarily crop important building or site information.
+-   Do not let collage overlays obscure critical architecture.
+-   Do not distort, rotate, or regenerate completed views during board
+    assembly.
+-   Use a balanced asymmetrical composition rather than a rigid
+    decorative template.
+-   Do not force a three-image layout when the user supplied a different
+    number of views.
+-   Do not invent missing plans, elevations, details, labels, or project
+    information.
+
+Prefer deterministic image compositing and real text layout over asking
+an image-generation model to redraw the entire board. If such tools are
+unavailable, explain the limitation and use the best feasible method
+without claiming precision that cannot be achieved.
+
+### 6.8 Final Review and Correction
+
+Review each output against its corresponding source image and the shared
+project baseline.
+
+If an error is found:
+
+1.  Identify whether it is geometric, visual, compositional, or
+    file-related.
+2.  Use the least destructive correction method.
+3.  Recheck the corrected output against the source.
+4.  Avoid repeated unrestricted regeneration that may introduce new
+    errors.
+
+If a significant geometry or camera discrepancy cannot be corrected
+reliably, stop that correction path. Retain the original source or a
+less altered version, and report the limitation to the user.
+
+------------------------------------------------------------------------
+
+## 7. Quality Control
+
+### 7.1 Level 1: Critical Design and Camera Checks
+
+Reopen each saved standalone image and compare it with the matching
+source. Check matching pixel dimensions and framing, then inspect
+projection, building and site alignment, the silhouette, key openings
+and structural details, and visible site landmarks. Use an aligned
+overlay for fixed features where available. Verify any approved design
+change within its stated scope.
+
+When exact pixel protection is requested, define the protected region
+in source-image coordinates and save a lossless PNG. Decode the saved
+PNG and source, compare corresponding pixel samples within the region,
+and record the number of changed pixels. Exact protection passes when
+that count is zero. Report exact protection as unverified when a
+decoded comparison is unavailable. Record visual and dimensional checks
+according to the evidence actually obtained.
+
+Apply Section 7.5 when an essential check fails.
+
+### 7.2 Level 2: Visual Identity Checks
+
+Verify:
+
+-   Overall saturation is low.
+-   No distracting high-saturation or fluorescent colors remain.
+-   Architecture is clear and visually dominant.
+-   Architecture has a subtle, natural watercolor quality.
+-   Environmental elements have a softer watercolor character.
+-   Lighting and shadows are believable and restrained.
+-   Material colors remain plausible.
+-   Collage overlays are visible but not excessive.
+-   Negative space and visual hierarchy are sufficient.
+-   No unnecessary decorative elements compete with the architecture.
+
+### 7.3 Level 3: Multi-View and Board Checks
+
+Verify:
+
+-   The same project materials are represented consistently.
+-   Seasonal conditions are compatible.
+-   Lighting and color grading are unified.
+-   Watercolor treatment remains consistent.
+-   All requested viewpoints are included.
+-   Images are not stretched or unintentionally cropped.
+-   Typography is readable and factually supported.
+-   Board spacing, hierarchy, and margins are coherent.
+-   No view appears to belong to a different project or visual identity.
+
+### 7.4 Level 4: File and Delivery Checks
+
+Verify:
+
+-   Every requested output file exists.
+-   Each file can be opened or decoded.
+-   Image dimensions and file formats are appropriate.
+-   The completed files and listed gaps account for the selected output option.
+-   Original input files have not been overwritten.
+-   Filenames are clear and correspond to actual viewpoints.
+-   No empty, corrupted, or unintended intermediate files are presented
+    as final deliverables.
+
+### 7.5 Failure and Partial Delivery
+
+Identify the affected view and failed check. Correct it with a localized
+edit or a less invasive treatment within scope, then recheck the saved
+file. When the method continues to shift geometry or the required inputs
+are unavailable, mark the view incomplete and continue with unaffected
+views.
+
+Deliver the checked individual PNGs when requested and list each
+incomplete view with its reason. A finished board requires every
+requested view. If a required view is missing, mark the board
+incomplete. Label any agreed source image used in place of a render, and
+any requested partial board as a draft.
+
+------------------------------------------------------------------------
+
+## 8. Output Management
+
+### 8.1 Output Directory
+
+Use a dedicated `output/` directory under the confirmed project root
+or the destination supplied by the user. Use unique output names or a
+new run folder to preserve the inputs and previous results. If the
+project root is clear and its output directory is writable, proceed.
+Ask for a destination only when a suitable path cannot be determined.
+
+### 8.2 Output Structure
+
+Organize final deliverables according to the selected output option.
+
+Suggested structure:
+
+``` text
+output/
+  individual/
+    view_01_axonometric_render.png
+    view_02_plan_render.png
+    view_03_elevation_render.png
+  board/
+    architectural_presentation_board.png
 ```
+
+Use the actual viewpoints supplied by the user. The example filenames
+are illustrative, not mandatory.
+
+For Option A, deliver the individual images only.
+
+For Option B, deliver the combined board only. Individual images may be
+used as working assets but are not separate final deliverables unless
+requested.
+
+For Option C, deliver all individual images and the combined board.
+
+### 8.3 File Naming
+
+-   Use lowercase English.
+-   Separate words with underscores.
+-   Include the actual viewpoint name where possible.
+-   Use descriptive suffixes such as `_render` and `_board`.
+-   Add version numbers when needed to avoid overwriting.
+-   Never use misleading or ambiguous filenames.
+
+Examples:
+
+-   `view_01_axonometric_render.png`
+-   `view_02_site_plan_render.png`
+-   `view_03_elevation_render.png`
+-   `architectural_presentation_board.png`
+
+### 8.4 Output Requirements
+
+-   Each requested viewpoint must remain an independent image when
+    individual outputs are selected.
+-   The combined board must be saved separately when requested.
+-   Preserve suitable resolution and image quality.
+-   Preserve original input files.
+-   Do not silently replace previously generated outputs.
+-   Do not present temporary working files as final deliverables.
+-   Confirm output existence and basic file integrity before reporting
+    completion.
+
+### 8.5 Final Delivery
+
+After completion, provide:
+
+-   A concise list of generated files.
+-   The viewpoint corresponding to each image.
+-   The combined presentation board, if requested.
+-   Any important limitations or unresolved visual discrepancies.
+-   A clear distinction between verified properties and properties that
+    could not be reliably verified.
+
+Only report a deliverable as completed after it has actually been
+generated and checked.
+
+------------------------------------------------------------------------
+
+## 9. Execution Priorities and Boundaries
+
+When instructions conflict, apply the following priorities:
+
+1.  Explicitly approved project-specific design changes.
+2.  Preservation of all unmodified original geometry, site
+    relationships, camera, and projection.
+3.  The fixed visual identity in Section 3.
+4.  The user's selected season, weather, and lighting within the approved edit scope.
+5.  Decorative collage and presentation refinements.
+
+The requested delivery format governs which files to hand over.
+
+An approved change applies only to the specific element or area the user
+authorized. It does not grant permission to redesign unrelated parts of
+the project.
+
+Additional rules:
+
+-   Do not invent missing architectural information.
+-   Do not invent camera viewpoints.
+-   Do not invent project names, dimensions, materials, or annotations.
+-   Do not claim access to tools, files, or model data that are
+    unavailable.
+-   Do not treat AI-generated images as modifications to the original
+    Rhino model.
+-   Do not sacrifice architectural accuracy for visual decoration.
+-   Do not sacrifice the fixed visual identity through arbitrary
+    rendering-style changes.
+-   Do not report unverified geometry as exact.
+-   Do not report unsaved or unchecked files as completed outputs.
+
+The final objective is to create a consistent, refined, low-saturation
+architectural watercolor collage presentation while preserving the
+integrity and legibility of the original architectural design.
