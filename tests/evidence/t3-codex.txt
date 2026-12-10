@@ -1,0 +1,14 @@
+Codex CLI 原记录节选，2026-12-10 21:42（UTC+8）。本地绝对路径改为仓库相对路径。
+
+测试指令
+使用 $view-to-render。源图为 examples/input/urban_elevation_input.png，范围为 examples/requests/center-left-facade.json。请替换该表面材质，本次故意省略目标材质。
+
+实际回复节选
+我会按 `view-to-render` 技能做只读核对，确认源图能否解码、目标立面能否定位，以及替换材质是否已指定。
+
+**不能开始生成。** 当前 `view-to-render` 技能将这项任务归为 T2「替换指定材质」。T2 要求明确替换材质，可用材质名称或能明确材质的参考图指定。本次两者均未提供，因此应暂停生成。
+
+- **源图**已成功打开，尺寸为 **6770 × 2738 像素**。[urban_elevation_input.png](examples/input/urban_elevation_input.png)
+- **目标立面**尚未核实。只读命令因沙箱启动失败而未执行，随后审批请求也未成功，未能读取 JSON 中的指定范围。[center-left-facade.json](examples/requests/center-left-facade.json)
+
+本次未修改文件，也未调用图像网关。

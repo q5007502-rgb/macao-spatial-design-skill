@@ -1,0 +1,32 @@
+{
+  "t1": {
+    "source": "examples/input/urban_elevation_input.png",
+    "source_sha256": "34a47272f26b368f9ad343f99102d8c914a88e53685c3d20af3cfbc03865367c",
+    "output": "examples/output/t1-original-finish.png",
+    "output_sha256": "11272aaa9a2968dd5d7cf2a27e2602a1dbfb879ffe3255e6078fbf3ccd9b20ef",
+    "mask": "examples/requests/center-left-facade.json",
+    "dimensions": [
+      6770,
+      2738
+    ],
+    "changed_pixels": 1343830,
+    "protected_pixels": 17192424,
+    "outside_mask_changed": 0,
+    "alpha_preserved": true
+  },
+  "t2": {
+    "source": "examples/output/t1-original-finish.png",
+    "source_sha256": "11272aaa9a2968dd5d7cf2a27e2602a1dbfb879ffe3255e6078fbf3ccd9b20ef",
+    "output": "examples/output/urban_elevation_t2-muted-terracotta.png",
+    "output_sha256": "e14cd85433a0ed2c6db3469805921968b1e1a6c9d4c1ec551489cbe139e34ce0",
+    "mask": "examples/requests/center-left-facade.json",
+    "dimensions": [
+      6770,
+      2738
+    ],
+    "changed_pixels": 1343798,
+    "protected_pixels": 17192424,
+    "outside_mask_changed": 0,
+    "alpha_preserved": true
+  }
+}

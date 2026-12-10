@@ -1,0 +1,136 @@
+{
+  "server": {
+    "name": "rhino-mcp",
+    "version": "0.4.0.0"
+  },
+  "endpoint": "http://localhost:10500/",
+  "calls": [
+    "initialize",
+    "tools/list",
+    "get_context",
+    "get_viewport_image",
+    "get_context"
+  ],
+  "before": {
+    "selection": [],
+    "activeViewport": {
+      "name": "Camera",
+      "displayMode": "Shaded",
+      "camera": {
+        "location": [
+          15.798479776809769,
+          -14.941914020396455,
+          4.410397295732733
+        ],
+        "target": [
+          2.235076347519957,
+          -2.275771249943233,
+          -0.8633870892653244
+        ],
+        "up": [
+          -0.1997870634063038,
+          0.1865705375487995,
+          0.9619129710188119
+        ],
+        "lensLength": 29.99999999999982,
+        "projection": "perspective"
+      }
+    },
+    "document": {
+      "objectCount": 7,
+      "layerCount": 10
+    },
+    "grasshopper": [
+      {
+        "version": "GH1",
+        "canvasOpen": false,
+        "componentCount": 0,
+        "wireCount": 0
+      }
+    ]
+  },
+  "capture": {
+    "viewport": {
+      "name": "Camera",
+      "displayMode": "Shaded",
+      "projection": "perspective",
+      "width": 1080,
+      "height": 720
+    },
+    "camera": {
+      "location": [
+        15.798479776809769,
+        -14.941914020396455,
+        4.410397295732733
+      ],
+      "target": [
+        2.235076347519957,
+        -2.275771249943233,
+        -0.8633870892653244
+      ],
+      "up": [
+        -0.1997870634063038,
+        0.1865705375487995,
+        0.9619129710188119
+      ],
+      "lensLength": 29.99999999999982
+    },
+    "scene": {
+      "boundingBox": {
+        "min": [
+          -736.0927734375,
+          -676.1842041015625,
+          -6.767726015638069
+        ],
+        "max": [
+          733.9072265625,
+          793.8157958984375,
+          5.242434501647949
+        ]
+      },
+      "visibleObjectCount": 7,
+      "totalObjectCount": 7
+    }
+  },
+  "after": {
+    "selection": [],
+    "activeViewport": {
+      "name": "Camera",
+      "displayMode": "Shaded",
+      "camera": {
+        "location": [
+          15.798479776809769,
+          -14.941914020396455,
+          4.410397295732733
+        ],
+        "target": [
+          2.235076347519957,
+          -2.275771249943233,
+          -0.8633870892653244
+        ],
+        "up": [
+          -0.1997870634063038,
+          0.1865705375487995,
+          0.9619129710188119
+        ],
+        "lensLength": 29.99999999999982,
+        "projection": "perspective"
+      }
+    },
+    "document": {
+      "objectCount": 7,
+      "layerCount": 10
+    },
+    "grasshopper": [
+      {
+        "version": "GH1",
+        "canvasOpen": false,
+        "componentCount": 0,
+        "wireCount": 0
+      }
+    ]
+  },
+  "camera_verified": true,
+  "source": "examples\\input\\rhino-mcp-demo.jpg",
+  "sha256": "f161961bd166e5a7cca99835bc2735d944a5f1864fedf227e235a5e20c16e125"
+}
